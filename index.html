@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>贺卡定制工坊 · 3D互动贺卡</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif; background: #f7f1e5; color: #2b2620; line-height: 1.6; }
+  header { background: linear-gradient(135deg, #1d3a2f, #2d5a45); color: #fdf6e3; padding: 34px 20px 26px; text-align: center; }
+  header h1 { font-size: 26px; letter-spacing: 2px; }
+  header p { font-size: 14px; opacity: .85; margin-top: 6px; }
+  main { max-width: 680px; margin: 0 auto; padding: 18px 14px 60px; }
+  section { background: #fffdf8; border-radius: 16px; padding: 18px 16px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(60,40,20,.07); }
+  h2 { font-size: 17px; margin-bottom: 4px; }
+  h2 .num { display: inline-block; background: #c9a227; color: #fff; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; font-size: 13px; margin-right: 8px; }
+  .hint { font-size: 13px; color: #8a7d6b; margin-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tpl { border: 2px solid #e8dfcd; border-radius: 12px; overflow: hidden; cursor: pointer; background: #fff; transition: border-color .15s, transform .15s; }
+  .tpl:hover { transform: translateY(-2px); }
+  .tpl.sel { border-color: #c9a227; box-shadow: 0 0 0 2px rgba(201,162,39,.35); }
+  .tpl img { width: 100%; aspect-ratio: 1/2; object-fit: cover; object-position: top; display: block; }
+  .tpl .tname { font-size: 14px; font-weight: 600; padding: 8px 8px 0; }
+  .tpl .tocc { font-size: 12px; color: #8a7d6b; padding: 0 8px 8px; }
+  .tpl .tcode { font-size: 11px; color: #c9a227; font-weight: 700; padding: 0 8px 8px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt { border: 2px solid #e8dfcd; border-radius: 12px; padding: 10px 12px; cursor: pointer; font-size: 14px; background: #fff; display: flex; align-items: center; gap: 8px; }
+  .opt.sel { border-color: #c9a227; background: #fdf8e7; }
+  .opt.dis { opacity: .4; cursor: not-allowed; }
+  .sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); flex: none; }
+  .opt .ocode { font-size: 11px; color: #c9a227; font-weight: 700; }
+  textarea { width: 100%; min-height: 84px; border: 2px solid #e8dfcd; border-radius: 12px; padding: 12px; font-size: 15px; font-family: inherit; resize: vertical; background: #fff; }
+  textarea:focus { outline: none; border-color: #c9a227; }
+  .price { font-size: 15px; margin-top: 10px; }
+  .price b { color: #b8860b; font-size: 22px; }
+  .gen { width: 100%; background: linear-gradient(135deg, #1d3a2f, #2d5a45); color: #fdf6e3; border: none; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 700; letter-spacing: 2px; cursor: pointer; }
+  .gen:active { transform: scale(.98); }
+  #codeBox { display: none; margin-top: 16px; }
+  #codeText { width: 100%; background: #1d3a2f; color: #ffe9a8; border-radius: 12px; padding: 14px; font-size: 13px; word-break: break-all; font-family: ui-monospace, monospace; line-height: 1.7; }
+  .copybtn { width: 100%; margin-top: 10px; background: #c9a227; color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .order { font-size: 13px; color: #6b5d4f; margin-top: 12px; background: #fdf8e7; border-radius: 10px; padding: 10px 12px; }
+  footer { text-align: center; font-size: 12px; color: #a08d76; padding: 0 20px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>贺卡定制工坊</h1>
+  <p>3D 互动贺卡 · 拆信封 · 翻页 · 烫金 · 会飘雪</p>
+</header>
+<main>
+  <section>
+    <h2><span class="num">1</span>选模板</h2>
+    <p class="hint">点一张，编号记在心里，最后都变成码里的一串数字。</p>
+    <div class="grid" id="tplGrid"></div>
+  </section>
+  <section>
+    <h2><span class="num">2</span>选烫金</h2>
+    <p class="hint" id="foilHint">金色字在灯光下会反光，选个喜欢的颜色。</p>
+    <div class="opts" id="foilOpts"></div>
+  </section>
+  <section>
+    <h2><span class="num">3</span>选特效 <span style="font-size:12px;color:#8a7d6b">（最多 2 个）</span></h2>
+    <p class="hint">卡打开后飘什么、闪什么，由你定。</p>
+    <div class="opts" id="effOpts"></div>
+  </section>
+  <section>
+    <h2><span class="num">4</span>选纸色</h2>
+    <p class="hint">内页和卡背的纸。</p>
+    <div class="opts" id="paperOpts"></div>
+  </section>
+  <section>
+    <h2><span class="num">5</span>写祝福语</h2>
+    <p class="hint">不写就用模板默认的祝福。英文手写体效果最好，中文也可以。</p>
+    <textarea id="msg" placeholder="比如：Merry Christmas! 愿你的冬天一直暖……"></textarea>
+    <p class="price">预计 <b id="price">¥9.9</b> <span style="font-size:12px;color:#8a7d6b">（基础模板 9.9 · 写祝福 19.9 · 改烫金或选满 2 个特效 39.9）</span></p>
+  </section>
+  <button class="gen" onclick="genCode()">生成我的定制码</button>
+  <div id="codeBox">
+    <div id="codeText"></div>
+    <button class="copybtn" onclick="copyCode()">复制定制码</button>
+    <div class="order">下单方法：复制上面这串码，微信发给卖家。卖家做好后把卡的链接发你，点开就能看、能拆、能翻。</div>
+  </div>
+</main>
+<footer>定制码只有制卡师能解开，数字背后是你的整张卡，一点不会错。</footer>
+<script>
+const TEMPLATES = {
+  "01": { name: "圣诞树小屋", occ: "圣诞 · 新年", img: "t01.webp", foil: 1, eff: [1,5], paper: 2, hasFoil: true },
+  "02": { name: "灯笼猫", occ: "圣诞 · 冬日", img: "t02.webp", foil: 0, eff: [], paper: 2, hasFoil: false },
+  "03": { name: "可爱生日", occ: "生日", img: "t03.webp", foil: 1, eff: [2,5], paper: 1, hasFoil: true }
+};
+const FOILS = { 0:["无烫金","#eeeeee"], 1:["金","#d4af37"], 2:["银","#c0c0c0"], 3:["玫瑰金","#e0a387"], 4:["铜","#b87333"], 5:["粉","#f4a7c3"], 6:["全息","linear-gradient(135deg,#f6d365,#a5f3fc,#f0abfc)"] };
+const EFFECTS = { 1:"飘雪", 2:"爱心", 3:"萤火虫", 4:"流星", 5:"闪烁星光" };
+const PAPERS = { 1:["白","#ffffff"], 2:["奶油","#fdf6e3"], 3:["粉","#fde8e8"], 4:["鼠尾草绿","#dfe8d8"], 5:["天蓝","#dbeafe"], 6:["午夜","#1e293b"] };
+let sel = { t: "01", f: 1, e: [1,5], p: 2 };
+
+function renderTpl() {
+  document.getElementById("tplGrid").innerHTML = Object.entries(TEMPLATES).map(([k,v]) =>
+    `<div class="tpl ${sel.t===k?"sel":""}" onclick="pickTpl('${k}')"><img src="${v.img}" alt="${v.name}"><div class="tname">${v.name}</div><div class="tocc">${v.occ}</div><div class="tcode">编号 ${k}</div></div>`).join("");
+}
+function renderFoil() {
+  const t = TEMPLATES[sel.t];
+  document.getElementById("foilHint").textContent = t.hasFoil ? "金色字在灯光下会反光，选个喜欢的颜色。" : "这个模板没有烫金设计，这步可以跳过。";
+  document.getElementById("foilOpts").innerHTML = Object.entries(FOILS).map(([k,v]) =>
+    `<div class="opt ${sel.f==k?"sel":""} ${!t.hasFoil?"dis":""}" onclick="pickFoil(${k})"><span class="sw" style="background:${v[1]}"></span>${v[0]}<span class="ocode">F${k}</span></div>`).join("");
+}
+function renderEff() {
+  document.getElementById("effOpts").innerHTML = Object.entries(EFFECTS).map(([k,v]) =>
+    `<div class="opt ${sel.e.includes(+k)?"sel":""}" onclick="pickEff(${k})">${v}<span class="ocode">E${k}</span></div>`).join("");
+}
+function renderPaper() {
+  document.getElementById("paperOpts").innerHTML = Object.entries(PAPERS).map(([k,v]) =>
+    `<div class="opt ${sel.p==k?"sel":""}" onclick="pickPaper(${k})"><span class="sw" style="background:${v[1]}"></span>${v[0]}<span class="ocode">P${k}</span></div>`).join("");
+}
+function pickTpl(k) {
+  const v = TEMPLATES[k];
+  sel = { t: k, f: v.foil, e: [...v.eff], p: v.paper };
+  renderAll(); updatePrice();
+}
+function pickFoil(k) { if (!TEMPLATES[sel.t].hasFoil) return; sel.f = +k; renderFoil(); updatePrice(); }
+function pickEff(k) {
+  k = +k;
+  if (sel.e.includes(k)) sel.e = sel.e.filter(x => x !== k);
+  else if (sel.e.length < 2) sel.e.push(k);
+  sel.e.sort((a,b) => a-b);
+  renderEff(); updatePrice();
+}
+function pickPaper(k) { sel.p = +k; renderPaper(); }
+function updatePrice() {
+  const t = TEMPLATES[sel.t];
+  const msg = document.getElementById("msg").value.trim();
+  let price = 9.9;
+  if (sel.f !== t.foil || sel.e.length === 2) price = 39.9;
+  else if (msg) price = 19.9;
+  document.getElementById("price").textContent = "¥" + price.toFixed(1);
+}
+function b64url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function genCode() {
+  const msg = document.getElementById("msg").value.trim();
+  const eSeg = sel.e.length ? sel.e.join("") : "0";
+  const tSeg = sel.t, fSeg = String(sel.f), pSeg = String(sel.p);
+  const digits = (tSeg + fSeg + eSeg + pSeg).replace(/\D/g,"");
+  let sum = 0; for (const ch of digits) sum += +ch;
+  sum += [...msg].length;
+  const chk = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[sum % 36];
+  const code = `HK1-T${tSeg}-F${fSeg}-E${eSeg}-P${pSeg}-C${chk}-M${b64url(msg)}`;
+  document.getElementById("codeText").textContent = code;
+  document.getElementById("codeBox").style.display = "block";
+  document.getElementById("codeBox").scrollIntoView({ behavior: "smooth" });
+  updatePrice();
+}
+function copyCode() {
+  const txt = document.getElementById("codeText").textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert("定制码已复制，去微信发给卖家吧"));
+  else { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); alert("定制码已复制，去微信发给卖家吧"); }
+}
+function renderAll() { renderTpl(); renderFoil(); renderEff(); renderPaper(); }
+document.getElementById("msg").addEventListener("input", updatePrice);
+renderAll();
+</script>
+</body>
+</html>
