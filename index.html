@@ -31,6 +31,11 @@
   .opt .ocode { font-size: 11px; color: #c9a227; font-weight: 700; }
   textarea { width: 100%; min-height: 84px; border: 2px solid #e8dfcd; border-radius: 12px; padding: 12px; font-size: 15px; font-family: inherit; resize: vertical; background: #fff; }
   textarea:focus { outline: none; border-color: #c9a227; }
+  input[type="text"] { width: 100%; border: 2px solid #e8dfcd; border-radius: 12px; padding: 12px; font-size: 15px; font-family: inherit; background: #fff; }
+  input[type="text"]:focus { outline: none; border-color: #c9a227; }
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
   .price { font-size: 15px; margin-top: 10px; }
   .price b { color: #b8860b; font-size: 22px; }
   .gen { width: 100%; background: linear-gradient(135deg, #1d3a2f, #2d5a45); color: #fdf6e3; border: none; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 700; letter-spacing: 2px; cursor: pointer; }
@@ -74,6 +79,28 @@
     <textarea id="msg" placeholder="比如：Merry Christmas! 愿你的冬天一直暖……"></textarea>
     <p class="price">预计 <b id="price">¥9.9</b> <span style="font-size:12px;color:#8a7d6b">（基础模板 9.9 · 写祝福 19.9 · 改烫金或选满 2 个特效 39.9）</span></p>
   </section>
+  <section>
+    <h2><span class="num">6</span>写收件人和落款 <span style="font-size:12px;color:#8a7d6b">（可空）</span></h2>
+    <p class="hint">收件人写在内页开头，落款写在内页右下角；不写就空着。</p>
+    <div class="field">
+      <label for="recipient">收件人</label>
+      <input type="text" id="recipient" placeholder="比如：亲爱的妈妈">
+    </div>
+    <div class="field">
+      <label for="signature">落款</label>
+      <input type="text" id="signature" placeholder="比如：爱你的小明">
+    </div>
+  </section>
+  <section>
+    <h2><span class="num">7</span>选字体</h2>
+    <p class="hint">内页祝福、收件人、落款都用这个字体；不收费。</p>
+    <div class="opts" id="fontOpts"></div>
+  </section>
+  <section>
+    <h2><span class="num">8</span>选字体颜色</h2>
+    <p class="hint">内页文字的颜色；不收费。</p>
+    <div class="opts" id="colorOpts"></div>
+  </section>
   <button class="gen" onclick="genCode()">生成我的定制码</button>
   <div id="codeBox">
     <div id="codeText"></div>
@@ -106,7 +133,11 @@ const TEMPLATES = {
 const FOILS = { 0:["无烫金","#eeeeee"], 1:["金","#d4af37"], 2:["银","#c0c0c0"], 3:["玫瑰金","#e0a387"], 4:["铜","#b87333"], 5:["粉","#f4a7c3"], 6:["全息","linear-gradient(135deg,#f6d365,#a5f3fc,#f0abfc)"] };
 const EFFECTS = { 1:"飘雪", 2:"爱心", 3:"萤火虫", 4:"流星", 5:"闪烁星光" };
 const PAPERS = { 1:["白","#ffffff"], 2:["奶油","#fdf6e3"], 3:["粉","#fde8e8"], 4:["鼠尾草绿","#dfe8d8"], 5:["天蓝","#dbeafe"], 6:["午夜","#1e293b"] };
-let sel = { t: "01", f: 1, e: [1,5], p: 2 };
+// 字体 Y：1 手写 2 楷体 3 宋体 4 黑体 5 圆体（内页祝福/收件人/落款共用，不收费）
+const FONTS = { 1:["手写","cursive"], 2:["楷体","KaiTi, STKaiti, serif"], 3:["宋体","SimSun, Songti SC, serif"], 4:["黑体","SimHei, sans-serif"], 5:["圆体","Yuanti SC, sans-serif"] };
+// 字体颜色 K：1 墨 #16141a 2 深红 #8b1e1e 3 深蓝 #1e3a5f 4 墨绿 #1d3a2f 5 紫 #5b2d8b 6 金 #8a6d1b（不收费）
+const FONTCOLORS = { 1:["墨","#16141a"], 2:["深红","#8b1e1e"], 3:["深蓝","#1e3a5f"], 4:["墨绿","#1d3a2f"], 5:["紫","#5b2d8b"], 6:["金","#8a6d1b"] };
+let sel = { t: "01", f: 1, e: [1,5], p: 2, y: 1, k: 1 };
 
 function renderTpl() {
   document.getElementById("tplGrid").innerHTML = Object.entries(TEMPLATES).sort(([a],[b]) => a.localeCompare(b)).map(([k,v]) =>
@@ -126,9 +157,18 @@ function renderPaper() {
   document.getElementById("paperOpts").innerHTML = Object.entries(PAPERS).map(([k,v]) =>
     `<div class="opt ${sel.p==k?"sel":""}" onclick="pickPaper(${k})"><span class="sw" style="background:${v[1]}"></span>${v[0]}<span class="ocode">P${k}</span></div>`).join("");
 }
+function renderFont() {
+  document.getElementById("fontOpts").innerHTML = Object.entries(FONTS).map(([k,v]) =>
+    `<div class="opt ${sel.y==k?"sel":""}" onclick="pickFont(${k})"><span style="font-family:${v[1]}">${v[0]}</span><span class="ocode">Y${k}</span></div>`).join("");
+}
+function renderFontColor() {
+  document.getElementById("colorOpts").innerHTML = Object.entries(FONTCOLORS).map(([k,v]) =>
+    `<div class="opt ${sel.k==k?"sel":""}" onclick="pickFontColor(${k})"><span class="sw" style="background:${v[1]}"></span>${v[0]}<span class="ocode">K${k}</span></div>`).join("");
+}
 function pickTpl(k) {
   const v = TEMPLATES[k];
-  sel = { t: k, f: v.foil, e: [...v.eff], p: v.paper };
+  // 换模板只重置模板自带的烫金/特效/纸色；字体、字体颜色、收件人、落款是顾客自己的选择，不重置
+  sel = { t: k, f: v.foil, e: [...v.eff], p: v.paper, y: sel.y, k: sel.k };
   renderAll(); updatePrice();
 }
 function pickFoil(k) { if (!TEMPLATES[sel.t].hasFoil) return; sel.f = +k; renderFoil(); updatePrice(); }
@@ -140,6 +180,8 @@ function pickEff(k) {
   renderEff(); updatePrice();
 }
 function pickPaper(k) { sel.p = +k; renderPaper(); }
+function pickFont(k) { sel.y = +k; renderFont(); }
+function pickFontColor(k) { sel.k = +k; renderFontColor(); }
 function updatePrice() {
   const t = TEMPLATES[sel.t];
   const msg = document.getElementById("msg").value.trim();
@@ -156,13 +198,21 @@ function b64url(str) {
 }
 function genCode() {
   const msg = document.getElementById("msg").value.trim();
+  const recipient = document.getElementById("recipient").value.trim();
+  const signature = document.getElementById("signature").value.trim();
   const eSeg = sel.e.length ? sel.e.join("") : "0";
   const tSeg = sel.t, fSeg = String(sel.f), pSeg = String(sel.p);
-  const digits = (tSeg + fSeg + eSeg + pSeg).replace(/\D/g,"");
+  const ySeg = String(sel.y), kSeg = String(sel.k);
+  // 校验位（新算法）：T/F/E/P/Y/K 六段里出现的所有十进制数字之和
+  //   + 祝福语字符数 + 收件人字符数 + 落款字符数，mod 36；字符数按 Unicode 字符个数算
+  const digits = (tSeg + fSeg + eSeg + pSeg + ySeg + kSeg).replace(/\D/g,"");
   let sum = 0; for (const ch of digits) sum += +ch;
-  sum += [...msg].length;
+  sum += [...msg].length + [...recipient].length + [...signature].length;
   const chk = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[sum % 36];
-  const code = `HK1-T${tSeg}-F${fSeg}-E${eSeg}-P${pSeg}-C${chk}-M${b64url(msg)}`;
+  // R、S 段为空时整个段省略；不为空时 base64url 编码（去 padding，与 M 段一致）
+  const rSeg = recipient ? `-R${b64url(recipient)}` : "";
+  const sSeg = signature ? `-S${b64url(signature)}` : "";
+  const code = `HK1-T${tSeg}-F${fSeg}-E${eSeg}-P${pSeg}-Y${ySeg}-K${kSeg}${rSeg}${sSeg}-C${chk}-M${b64url(msg)}`;
   document.getElementById("codeText").textContent = code;
   document.getElementById("codeBox").style.display = "block";
   document.getElementById("codeBox").scrollIntoView({ behavior: "smooth" });
@@ -173,7 +223,7 @@ function copyCode() {
   if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert("定制码已复制，去微信发给卖家吧"));
   else { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); alert("定制码已复制，去微信发给卖家吧"); }
 }
-function renderAll() { renderTpl(); renderFoil(); renderEff(); renderPaper(); }
+function renderAll() { renderTpl(); renderFoil(); renderEff(); renderPaper(); renderFont(); renderFontColor(); }
 document.getElementById("msg").addEventListener("input", updatePrice);
 renderAll();
 </script>
